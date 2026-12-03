@@ -30,7 +30,7 @@ func TestMainHelp(t *testing.T) {
 // unknown flag; after "--" it belongs to a passthrough command line and is not help.
 func TestSubcommandHelp(t *testing.T) {
 	bin := buildBin(t)
-	for _, args := range [][]string{{"definitely-not-a-command", "--help"}, {"definitely-not-a-command", "-h"}} {
+	for _, args := range [][]string{{"definitely-not-a-command", "--help"}, {"definitely-not-a-command", "-h"}, {"definitely-not-a-command", "--json", "--help"}} {
 		cmd := exec.Command(bin, args...)
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout = &stdout
@@ -39,8 +39,10 @@ func TestSubcommandHelp(t *testing.T) {
 			t.Fatalf("%v must print help to stdout with exit 0: %v (stderr=%q)", args, err, stderr.String())
 		}
 	}
-	if err := exec.Command(bin, "definitely-not-a-command", "--", "--help").Run(); err == nil {
-		t.Fatal(`--help after "--" must not be answered as help`)
+	for _, args := range [][]string{{"definitely-not-a-command", "--", "--help"}, {"definitely-not-a-command", "--goal", "-h"}} {
+		if err := exec.Command(bin, args...).Run(); err == nil {
+			t.Fatalf("%v must not be answered as help", args)
+		}
 	}
 }
 

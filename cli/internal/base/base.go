@@ -3,6 +3,8 @@
 // `cli check`, so a new spelling belongs in the template, never in one repo.
 package base
 
+import "strings"
+
 // Command reports which shared command these arguments name, or "" when none of them do.
 // The caller owns the output, because a tool that supports --json prints its version as
 // JSON and a tool that does not prints a bare string. Only the spellings are shared.
@@ -14,7 +16,9 @@ package base
 // -h or --help anywhere before "--" is help, so `<tool> <sub> --help` never reaches a
 // subcommand parser that rejects it as an unknown flag (mint, blueprint and vision each
 // shipped that bug). args[0] then names the subcommand, for a tool with per-command usage.
-// Scanning stops at "--" because what follows is a passthrough command line.
+// Scanning stops at "--" because what follows is a passthrough command line. Right after a
+// flag, -h may be that flag's value (`spec new --goal -h`), so it is left to the parser.
+// --help is always help: running a command that was asked for help is the worse mistake.
 func Command(args []string) string {
 	if len(args) == 0 {
 		return ""
@@ -25,11 +29,12 @@ func Command(args []string) string {
 	case "-v", "--version", "version":
 		return "version"
 	}
-	for _, arg := range args[1:] {
+	for i, arg := range args[1:] {
 		if arg == "--" {
 			break
 		}
-		if arg == "-h" || arg == "--help" {
+		// args[i] is the argument before this one.
+		if arg == "--help" || arg == "-h" && (i == 0 || !strings.HasPrefix(args[i], "-")) {
 			return "help"
 		}
 	}
