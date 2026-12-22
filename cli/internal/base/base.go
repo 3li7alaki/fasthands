@@ -1,6 +1,5 @@
 // Package base holds the argument spellings every CLI in this suite answers the same way.
-// It is written by `cli new`, reinstalled by `cli sync`, and compared byte for byte by
-// `cli check`, so a new spelling belongs in the template, never in one repo.
+// vision and fasthands each carry a copy, so a new spelling goes into both.
 package base
 
 import "strings"
