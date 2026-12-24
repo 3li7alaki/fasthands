@@ -88,7 +88,7 @@ func TestPickable(t *testing.T) {
 	if err != nil || len(list) != 4 {
 		t.Fatalf("pickable failed: %v", err)
 	}
-	for i, wantWeight := range []float64{20, 5, 1, 1} {
+	for i, wantWeight := range []float64{10, 5, 1, 1} {
 		a := list[i]
 		if a.Weight != wantWeight || a.Priority != db.Accounts[a.ID].Priority || a.Alias != db.Accounts[a.ID].Alias || a.Disabled != db.Accounts[a.ID].Disabled || !reflect.DeepEqual(a.Windows, state.Accounts[a.ID].Windows) {
 			t.Fatal("pickable lost metadata, windows, or plan weight")

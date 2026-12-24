@@ -51,7 +51,7 @@ func (m Manager) Pickable(state usage.State) ([]picker.Account, error) {
 		weight := 1.0
 		switch {
 		case strings.Contains(a.RateLimitTier, "max_20x"):
-			weight = 20
+			weight = 10
 		case strings.Contains(a.RateLimitTier, "max_5x"):
 			weight = 5
 		}

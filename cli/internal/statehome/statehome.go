@@ -7,7 +7,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 )
+
+// A write lasts well under a second, so an hour-old temp file has no live writer.
+const abandoned = time.Hour
 
 type Paths struct {
 	State       string
@@ -58,7 +62,21 @@ func atomicWrite(path string, data []byte, ops writeOps) error {
 	if err := PrivateDir(dir); err != nil {
 		return err
 	}
-	return replace(path, data, 0600, ops)
+	if err := replace(path, data, 0600, ops); err != nil {
+		return err
+	}
+	sweep(dir)
+	return nil
+}
+
+// sweep removes temp files left by writers killed before their cleanup ran.
+func sweep(dir string) {
+	temps, _ := filepath.Glob(filepath.Join(dir, ".fasthands-*.tmp"))
+	for _, temp := range temps {
+		if info, err := os.Lstat(temp); err == nil && info.Mode().IsRegular() && time.Since(info.ModTime()) > abandoned {
+			os.Remove(temp)
+		}
+	}
 }
 
 // ReplaceFile writes Claude's files without changing their parent directories (F2, F3).

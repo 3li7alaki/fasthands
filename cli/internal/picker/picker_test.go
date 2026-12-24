@@ -352,3 +352,31 @@ func TestUrgency(t *testing.T) {
 		t.Fatal("a hold is never urgent")
 	}
 }
+
+// Verified Ultra accounts have no 5h window: the weekly one alone must drive every rule.
+func TestDecideWithoutFiveHourWindow(t *testing.T) {
+	const at int64 = 1_800_000_000
+	ultra := func(alias string, used float64, resetsIn int64) Account {
+		return Account{ID: "id-" + alias, Alias: alias, Weight: 10, Windows: usage.Windows{
+			SevenDay: &usage.Window{Used: used, ResetsAt: at + resetsIn},
+		}}
+	}
+	for _, tt := range []struct {
+		name          string
+		active, other Account
+		action        string
+		urgent        bool
+	}{
+		{"weekly threshold", ultra("a", 90, 9000), ultra("b", 10, 90000), "switch", true},
+		{"earlier reset", ultra("a", 50, 90000), ultra("b", 10, 9000), "switch", false},
+		{"room left", ultra("a", 89, 9000), ultra("b", 10, 90000), "hold", false},
+		{"target spent", ultra("a", 50, 90000), ultra("b", 85, 9000), "hold", false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			d := Decide([]Account{tt.active, tt.other}, "id-a", 0, at)
+			if d.Action != tt.action || d.Urgent != tt.urgent {
+				t.Fatalf("got %+v", d)
+			}
+		})
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"syscall"
 	"testing"
+	"time"
 )
 
 func TestLocate(t *testing.T) {
@@ -301,5 +302,29 @@ func TestReplaceFileFailureCleanup(t *testing.T) {
 	}
 	if _, err := os.Readlink(link); err != nil {
 		t.Fatal("dangling symlink replaced")
+	}
+}
+
+func TestAtomicWriteSweepsAbandonedTemps(t *testing.T) {
+	dir := t.TempDir()
+	old := time.Now().Add(-2 * abandoned)
+	for name, stale := range map[string]bool{".fasthands-DEAD.tmp": true, ".fasthands-LIVE.tmp": false, "other.tmp": true} {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, nil, 0600); err != nil {
+			t.Fatal(err)
+		}
+		if stale {
+			if err := os.Chtimes(path, old, old); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if err := AtomicWrite(filepath.Join(dir, "usage.json"), []byte("{}")); err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string]bool{".fasthands-DEAD.tmp": false, ".fasthands-LIVE.tmp": true, "other.tmp": true, "usage.json": true} {
+		if _, err := os.Lstat(filepath.Join(dir, name)); (err == nil) != want {
+			t.Fatalf("%s present = %v, want %v", name, err == nil, want)
+		}
 	}
 }

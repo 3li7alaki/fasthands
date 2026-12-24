@@ -418,7 +418,7 @@ func TestStatuslineAutoPickerInputs(t *testing.T) {
 		metadata["second-id"] = a
 		state.Accounts[activeID].SevenDay.Used = 40
 		state.Accounts[activeID].SevenDay.ResetsAt = statusNow + 13000
-		state.Accounts["third-id"] = usageState.Account{Windows: usageState.Windows{SevenDay: &usageState.Window{Used: 60, ResetsAt: statusNow + 9000}}}
+		state.Accounts["third-id"] = usageState.Account{Windows: usageState.Windows{SevenDay: &usageState.Window{Used: 40, ResetsAt: statusNow + 9000}}}
 		if tt.model {
 			c := state.Accounts["third-id"]
 			c.Models = map[string]*usageState.Window{"Fable": {Used: 95, ResetsAt: statusNow + 9000}}

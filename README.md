@@ -5,7 +5,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/3li7alaki)
 
-Each Claude Max account gets a 5 hour window and a weekly window, and whatever weekly
+Each Claude Max account gets a 5 hour window and a weekly window (a verified Ultra
+account, once called Max 20x, gets only the weekly one), and whatever weekly
 quota you did not use is gone when that week resets. With two or three accounts, the
 usual move is to log out and back in when one runs dry, which throws away whatever the
 others had left and interrupts every open session.
@@ -91,7 +92,7 @@ one.
 
 ## How it picks
 
-Each account has a 5h window and a weekly window, and any weekly quota you have not
+Each account has a weekly window, and most have a 5h window too. Any weekly quota you have not
 used is gone when the week resets. So fasthands spends the quota that expires first,
 the way a warehouse ships the stock that spoils first (FEFO: first expired, first out).
 
@@ -134,8 +135,8 @@ first and fasthands moves back.
 `60 - 100 * 2.6 / 7 = +23`. It is shown, never used to switch: as a trigger it would
 move you off the account whose quota is about to expire.
 
-Max 5x and 20x accounts can mix. Headroom ties are weighted by plan size (5 and 20), so
-half of a 20x account beats nine tenths of a 5x one.
+Max and Ultra accounts can mix. Headroom ties are weighted by weekly plan size (5 and 10),
+so half of an Ultra account beats nine tenths of a Max one.
 
 ## Usage data and limits
 
